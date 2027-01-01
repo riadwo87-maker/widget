@@ -9,6 +9,7 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
@@ -84,29 +85,54 @@ class MainActivity : AppCompatActivity() {
             "${ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY} DESC, " +
                 "${ContactsContract.CommonDataKinds.Phone.IS_PRIMARY} DESC"
         )?.use { cursor ->
-            if (!cursor.moveToFirst()) {
+            val nameIndex = cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)
+            val numberIndex = cursor.getColumnIndexOrThrow(
+                ContactsContract.CommonDataKinds.Phone.NUMBER
+            )
+            val phoneNumbers = linkedSetOf<String>()
+            var displayName: String? = null
+            while (cursor.moveToNext()) {
+                if (displayName.isNullOrBlank()) {
+                    displayName = cursor.getString(nameIndex)
+                }
+                val phoneNumber = cursor.getString(numberIndex)
+                if (!phoneNumber.isNullOrBlank()) {
+                    phoneNumbers.add(phoneNumber)
+                }
+            }
+            if (phoneNumbers.isEmpty()) {
                 null
             } else {
-                val nameIndex = cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)
-                val numberIndex = cursor.getColumnIndexOrThrow(
-                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                ContactPhoneNumbers(
+                    displayName = displayName?.takeIf { it.isNotBlank() }
+                        ?: getString(R.string.app_name),
+                    numbers = phoneNumbers.toList()
                 )
-                val displayName = cursor.getString(nameIndex)
-                    ?.takeIf { it.isNotBlank() }
-                    ?: getString(R.string.app_name)
-                val phoneNumber = cursor.getString(numberIndex)
-                if (phoneNumber.isNullOrBlank()) {
-                    null
-                } else {
-                    FavoriteContact(contactId, displayName, phoneNumber)
-                }
             }
         }
         if (contact == null) {
             Toast.makeText(this, R.string.contact_without_phone, Toast.LENGTH_SHORT).show()
             return
         }
-        contactStore.save(contact)
+        if (contact.numbers.size == 1) {
+            saveFavoriteContact(contactId, contact.displayName, contact.numbers.first())
+        } else {
+            showPhoneNumberPicker(contactId, contact)
+        }
+    }
+
+    private fun showPhoneNumberPicker(contactId: String, contact: ContactPhoneNumbers) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.choose_phone_number, contact.displayName))
+            .setItems(contact.numbers.toTypedArray()) { _, which ->
+                saveFavoriteContact(contactId, contact.displayName, contact.numbers[which])
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun saveFavoriteContact(contactId: String, displayName: String, phoneNumber: String) {
+        contactStore.save(FavoriteContact(contactId, displayName, phoneNumber))
         showSavedContact()
         ContactWidgetProvider.updateAllWidgets(this)
         Toast.makeText(this, R.string.contact_saved, Toast.LENGTH_SHORT).show()
@@ -138,6 +164,11 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
         }
     }
+
+    private data class ContactPhoneNumbers(
+        val displayName: String,
+        val numbers: List<String>
+    )
 
     companion object {
         private val REQUIRED_PERMISSIONS = arrayOf(
