@@ -4,14 +4,18 @@
     <string name="widget_name">Contact favori</string>
     <string name="widget_description">Appelle directement votre contact favori</string>
     <string name="choose_contact">Choisir un contact</string>
+    <string name="choose_photo">Choisir une photo</string>
     <string name="choose_phone_number">Choisir le numéro de %1$s</string>
     <string name="no_contact_selected">Aucun contact sélectionné</string>
     <string name="selected_contact">%1$s\n%2$s</string>
     <string name="contact_saved">Contact favori enregistré</string>
     <string name="contact_without_phone">Ce contact ne contient aucun numéro de téléphone</string>
+    <string name="photo_saved">Photo enregistrée</string>
+    <string name="photo_save_error">Impossible d’enregistrer la photo</string>
     <string name="permissions_required">Autorisations Contacts et Téléphone nécessaires</string>
     <string name="permissions_granted">Autorisations accordées</string>
     <string name="widget_contact_placeholder">Choisir un contact</string>
+    <string name="widget_photo_description">Photo du contact favori</string>
     <string name="widget_call">Appeler</string>
     <string name="widget_configure">Configurer</string>
 </resources>

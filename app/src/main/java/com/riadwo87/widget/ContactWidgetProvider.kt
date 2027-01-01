@@ -52,6 +52,13 @@ class ContactWidgetProvider : AppWidgetProvider() {
             ) == PackageManager.PERMISSION_GRANTED
             val views = RemoteViews(context.packageName, R.layout.widget_contact_favorite)
             val clickIntent: PendingIntent
+            val photo = ContactPhotoStore(context).getBitmap()
+
+            if (photo == null) {
+                views.setImageViewResource(R.id.widget_contact_photo, R.drawable.ic_contact_placeholder)
+            } else {
+                views.setImageViewBitmap(R.id.widget_contact_photo, photo)
+            }
 
             if (contact == null) {
                 views.setTextViewText(
@@ -63,7 +70,7 @@ class ContactWidgetProvider : AppWidgetProvider() {
             }
 
             if (contact != null && canCall) {
-                views.setTextViewText(
+                views.setContentDescription(
                     R.id.widget_call_button,
                     context.getString(R.string.widget_call)
                 )
@@ -78,7 +85,7 @@ class ContactWidgetProvider : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             } else {
-                views.setTextViewText(
+                views.setContentDescription(
                     R.id.widget_call_button,
                     context.getString(R.string.widget_configure)
                 )
@@ -92,6 +99,7 @@ class ContactWidgetProvider : AppWidgetProvider() {
             }
 
             views.setOnClickPendingIntent(R.id.widget_root, clickIntent)
+            views.setOnClickPendingIntent(R.id.widget_contact_photo, clickIntent)
             views.setOnClickPendingIntent(R.id.widget_call_button, clickIntent)
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

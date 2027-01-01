@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,14 +16,30 @@ import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     private lateinit var contactStore: FavoriteContactStore
+    private lateinit var photoStore: ContactPhotoStore
     private lateinit var contactText: TextView
     private lateinit var permissionText: TextView
+    private lateinit var photoImage: ImageView
     private var pickContactAfterPermissions = false
 
     private val pickContact = registerForActivityResult(
         ActivityResultContracts.PickContact()
     ) { contactUri ->
         contactUri?.let(::showContact)
+    }
+
+    private val pickPhoto = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { photoUri ->
+        photoUri?.let { uri ->
+            if (photoStore.saveFromContentUri(this, uri)) {
+                showSavedPhoto()
+                ContactWidgetProvider.updateAllWidgets(this)
+                Toast.makeText(this, R.string.photo_saved, Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, R.string.photo_save_error, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private val permissionRequest = registerForActivityResult(
@@ -41,10 +58,15 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         contactStore = FavoriteContactStore(this)
+        photoStore = ContactPhotoStore(this)
         contactText = findViewById(R.id.favorite_contact_text)
         permissionText = findViewById(R.id.permission_status_text)
+        photoImage = findViewById(R.id.favorite_contact_photo)
         findViewById<Button>(R.id.choose_contact_button).setOnClickListener {
             requestContactSelection()
+        }
+        findViewById<Button>(R.id.choose_photo_button).setOnClickListener {
+            pickPhoto.launch("image/*")
         }
         if (!hasRequiredPermissions()) {
             permissionRequest.launch(REQUIRED_PERMISSIONS)
@@ -54,6 +76,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         showSavedContact()
+        showSavedPhoto()
         updatePermissionStatus()
         ContactWidgetProvider.updateAllWidgets(this)
     }
@@ -115,24 +138,41 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (contact.numbers.size == 1) {
-            saveFavoriteContact(contactId, contact.displayName, contact.numbers.first())
+            saveFavoriteContact(contactId, contact.displayName, contact.numbers.first(), contactUri)
         } else {
-            showPhoneNumberPicker(contactId, contact)
+            showPhoneNumberPicker(contactId, contact, contactUri)
         }
     }
 
-    private fun showPhoneNumberPicker(contactId: String, contact: ContactPhoneNumbers) {
+    private fun showPhoneNumberPicker(
+        contactId: String,
+        contact: ContactPhoneNumbers,
+        contactUri: Uri
+    ) {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.choose_phone_number, contact.displayName))
             .setItems(contact.numbers.toTypedArray()) { _, which ->
-                saveFavoriteContact(contactId, contact.displayName, contact.numbers[which])
+                saveFavoriteContact(
+                    contactId,
+                    contact.displayName,
+                    contact.numbers[which],
+                    contactUri
+                )
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun saveFavoriteContact(contactId: String, displayName: String, phoneNumber: String) {
+    private fun saveFavoriteContact(
+        contactId: String,
+        displayName: String,
+        phoneNumber: String,
+        contactUri: Uri
+    ) {
         contactStore.save(FavoriteContact(contactId, displayName, phoneNumber))
+        if (photoStore.saveFromContact(this, contactUri)) {
+            showSavedPhoto()
+        }
         showSavedContact()
         ContactWidgetProvider.updateAllWidgets(this)
         Toast.makeText(this, R.string.contact_saved, Toast.LENGTH_SHORT).show()
@@ -146,6 +186,15 @@ class MainActivity : AppCompatActivity() {
             contactText.setText(
                 getString(R.string.selected_contact, contact.displayName, contact.phoneNumber)
             )
+        }
+    }
+
+    private fun showSavedPhoto() {
+        val photo = photoStore.getBitmap()
+        if (photo == null) {
+            photoImage.setImageResource(R.drawable.ic_contact_placeholder)
+        } else {
+            photoImage.setImageBitmap(photo)
         }
     }
 
