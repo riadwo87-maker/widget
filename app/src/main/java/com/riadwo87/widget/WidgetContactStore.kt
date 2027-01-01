@@ -23,6 +23,10 @@ class WidgetContactStore(context: Context) {
         preferences.edit().putString(shortcutKey(appWidgetId), shortcutId).apply()
     }
 
+    fun clearShortcutId(appWidgetId: Int) {
+        preferences.edit().remove(shortcutKey(appWidgetId)).apply()
+    }
+
     fun getPhoneNumber(appWidgetId: Int): String? {
         return preferences.getString(phoneKey(appWidgetId), null)
     }

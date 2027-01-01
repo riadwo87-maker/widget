@@ -50,5 +50,4 @@
     <string name="theme_border">Contour</string>
     <string name="theme_shadow">Ombre</string>
     <string name="theme_gradient">Dégradé</string>
-    <string name="car_no_contacts">Ajoute des contacts favoris dans l’application téléphone.</string>
 </resources>

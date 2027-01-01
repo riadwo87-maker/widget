@@ -181,6 +181,11 @@ class WidgetConfigActivity : AppCompatActivity() {
                 names.joinToString(", ")
             }
         }
+        confirmButton.isEnabled = if (isFavorites) {
+            contacts.isNotEmpty()
+        } else {
+            shortcuts.isNotEmpty()
+        }
     }
 
     private fun showFavoritesPicker() {
@@ -214,6 +219,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         widgetContactStore.setStyle(appWidgetId, style)
         widgetContactStore.setTheme(appWidgetId, theme)
         if (style == WidgetContactStore.STYLE_FAVORITES) {
+            widgetContactStore.clearShortcutId(appWidgetId)
             if (selectedFavoriteIds.isEmpty()) {
                 Toast.makeText(
                     this,

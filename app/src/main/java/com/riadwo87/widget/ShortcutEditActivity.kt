@@ -199,6 +199,7 @@ class ShortcutEditActivity : AppCompatActivity() {
                 ?: WidgetContactStore.THEME_BORDER
         )
         shortcutStore.save(shortcut)
+        ContactWidgetProvider.updateAllWidgets(this)
         setResult(RESULT_OK)
         finish()
     }

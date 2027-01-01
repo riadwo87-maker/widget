@@ -20,10 +20,6 @@ Pour le style **Contacts favoris 4 × 1**, la configuration du widget permet de 
 
 L’écran **Mes raccourcis** permet de créer un raccourci par numéro : choisir le contact, puis son numéro, avec un nom personnalisé, un style et un thème. Le même raccourci est utilisé dans l’application et dans la configuration du widget du launcher. Tu peux le modifier ou le supprimer depuis **Mes raccourcis**.
 
-## Android Auto
-
-L’application expose une interface **Android for Cars** pour Android Auto. Ouvre **Contact favori** sur Android Auto pour afficher la liste des contacts et lancer un appel. Cette interface doit être testée avec Android Auto ou un émulateur compatible.
-
 L’appel utilise l’action Android `ACTION_CALL` et ne passe pas par l’écran du composeur. La permission `CALL_PHONE` est donc nécessaire.
 
 ## Compilation

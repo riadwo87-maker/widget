@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -278,11 +279,11 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 } else {
                     widgetContactStore.getCustomName(appWidgetId)
                 },
-                style = widgetContactStore.getStyleOrNull(appWidgetId)
-                    ?: shortcut?.style
+                style = shortcut?.style
+                    ?: widgetContactStore.getStyleOrNull(appWidgetId)
                     ?: widgetContactStore.getStyle(appWidgetId),
-                theme = widgetContactStore.getThemeOrNull(appWidgetId)
-                    ?: shortcut?.theme
+                theme = shortcut?.theme
+                    ?: widgetContactStore.getThemeOrNull(appWidgetId)
                     ?: widgetContactStore.getTheme(appWidgetId)
             )
         }
@@ -341,7 +342,9 @@ class ContactWidgetProvider : AppWidgetProvider() {
                         "setBackgroundResource",
                         R.drawable.widget_theme_shadow
                     )
-                    views.setFloat(R.id.widget_root, "setElevation", 6f)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        views.setFloat(R.id.widget_root, "setElevation", 6f)
+                    }
                 }
                 WidgetContactStore.THEME_GRADIENT -> {
                     views.setInt(
@@ -349,7 +352,9 @@ class ContactWidgetProvider : AppWidgetProvider() {
                         "setBackgroundResource",
                         R.drawable.widget_theme_gradient
                     )
-                    views.setFloat(R.id.widget_root, "setElevation", 2f)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        views.setFloat(R.id.widget_root, "setElevation", 2f)
+                    }
                 }
                 else -> {
                     views.setInt(
@@ -357,7 +362,6 @@ class ContactWidgetProvider : AppWidgetProvider() {
                         "setBackgroundResource",
                         R.drawable.widget_theme_border
                     )
-                    views.setFloat(R.id.widget_root, "setElevation", 0f)
                 }
             }
         }
