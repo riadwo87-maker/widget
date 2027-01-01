@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#FF2F6FED</color>
-    <color name="colorPrimaryDark">#FF1E4FA3</color>
-    <color name="colorAccent">#FF2F6FED</color>
+    <color name="colorPrimary">#FF8E24AA</color>
+    <color name="colorPrimaryDark">#FF4A3568</color>
+    <color name="colorAccent">#FFB39DDB</color>
+    <color name="car_text">#FFFFFFFF</color>
+    <color name="car_text_secondary">#DDFFFFFF</color>
 </resources>

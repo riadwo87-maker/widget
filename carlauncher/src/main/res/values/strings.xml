@@ -6,9 +6,22 @@
     <string name="navigation">Navigation</string>
     <string name="messages">Messages</string>
     <string name="settings">Réglages</string>
+    <string name="contacts">Contacts</string>
     <string name="calls_title">Appels</string>
     <string name="no_contacts">Aucun contact avec numéro</string>
     <string name="call">Appeler</string>
     <string name="permissions_required">Autorisations Contacts et Téléphone nécessaires</string>
     <string name="no_app">Aucune application disponible pour cette action.</string>
+    <string name="search_destination">Rechercher une destination</string>
+    <string name="home_title">Applications</string>
+    <string name="home_subtitle">Choisir une action</string>
+    <string name="date_placeholder">Date</string>
+    <string name="clock_placeholder">--:--</string>
+    <string name="weather_placeholder">Météo  --°</string>
+    <string name="car_music">Car Music</string>
+    <string name="music_subtitle">Ouvrir la musique du téléphone</string>
+    <string name="open_music">Ouvrir</string>
+    <string name="home">Accueil</string>
+    <string name="apps">Applications</string>
+    <string name="back">Retour</string>
 </resources>

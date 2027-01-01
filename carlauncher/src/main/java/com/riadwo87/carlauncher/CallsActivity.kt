@@ -28,6 +28,7 @@ class CallsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_calls)
+        findViewById<View>(R.id.back_button).setOnClickListener { finish() }
         contactsContainer = findViewById(R.id.contacts_list)
         emptyText = findViewById(R.id.empty_contacts_text)
         if (hasRequiredPermissions()) {
