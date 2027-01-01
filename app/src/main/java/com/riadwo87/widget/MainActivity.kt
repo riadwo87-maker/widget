@@ -39,14 +39,24 @@ class MainActivity : AppCompatActivity() {
     ) { photoUri ->
         photoUri?.let { uri ->
             val contactId = photoContactId
-            if (contactId != null && photoStore.saveFromContentUri(this, contactId, uri)) {
-                photoContactId = null
-                showContacts()
-                ContactWidgetProvider.updateAllWidgets(this)
-                Toast.makeText(this, R.string.photo_saved, Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, R.string.photo_save_error, Toast.LENGTH_SHORT).show()
+            if (contactId != null) {
+                cropPhoto.launch(
+                    Intent(this, CropImageActivity::class.java)
+                        .putExtra(CropImageActivity.EXTRA_IMAGE_URI, uri.toString())
+                        .putExtra(CropImageActivity.EXTRA_CONTACT_ID, contactId)
+                )
             }
+        }
+    }
+
+    private val cropPhoto = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        photoContactId = null
+        if (result.resultCode == RESULT_OK) {
+            showContacts()
+            ContactWidgetProvider.updateAllWidgets(this)
+            Toast.makeText(this, R.string.photo_saved, Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -29,19 +29,7 @@ class ContactPhotoStore(context: Context) {
         return saveFromStream(contactId, stream)
     }
 
-    fun getBitmap(contactId: String): Bitmap? {
-        val file = photoFile(contactId)
-        if (!file.exists()) return null
-        return BitmapFactory.decodeFile(file.absolutePath)
-    }
-
-    fun delete(contactId: String) {
-        photoFile(contactId).delete()
-    }
-
-    private fun saveFromStream(contactId: String, stream: InputStream?): Boolean {
-        if (stream == null) return false
-        val source = stream.use { BitmapFactory.decodeStream(it) } ?: return false
+    fun saveBitmap(contactId: String, source: Bitmap): Boolean {
         val size = minOf(source.width, source.height)
         if (size <= 0) return false
         val x = (source.width - size) / 2
@@ -62,6 +50,22 @@ class ContactPhotoStore(context: Context) {
         }
         output.recycle()
         return saved
+    }
+
+    fun getBitmap(contactId: String): Bitmap? {
+        val file = photoFile(contactId)
+        if (!file.exists()) return null
+        return BitmapFactory.decodeFile(file.absolutePath)
+    }
+
+    fun delete(contactId: String) {
+        photoFile(contactId).delete()
+    }
+
+    private fun saveFromStream(contactId: String, stream: InputStream?): Boolean {
+        if (stream == null) return false
+        val source = stream.use { BitmapFactory.decodeStream(it) } ?: return false
+        return saveBitmap(contactId, source)
     }
 
     private fun photoFile(contactId: String): File {

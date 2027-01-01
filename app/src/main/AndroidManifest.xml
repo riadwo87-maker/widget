@@ -22,6 +22,10 @@
         </activity>
 
         <activity
+            android:name=".CropImageActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".WidgetConfigActivity"
             android:exported="true">
             <intent-filter>

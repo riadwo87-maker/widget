@@ -15,6 +15,8 @@
     <string name="contact_without_phone">Ce contact ne contient aucun numéro de téléphone</string>
     <string name="photo_saved">Photo enregistrée</string>
     <string name="photo_save_error">Impossible d’enregistrer la photo</string>
+    <string name="crop_title">Recadrer la photo</string>
+    <string name="crop_instructions">Pince pour zoomer et déplace la photo pour choisir la partie centrale.</string>
     <string name="permissions_required">Autorisations Contacts et Téléphone nécessaires</string>
     <string name="permissions_granted">Autorisations accordées</string>
     <string name="widget_contact_placeholder">Choisir un contact</string>

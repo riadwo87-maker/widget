@@ -7,7 +7,7 @@ Application Android pour appeler plusieurs contacts favoris, avec un widget par 
 1. Ouvrir l’application et accepter les autorisations **Contacts** et **Téléphone**.
 2. Appuyer sur **Ajouter un contact** et sélectionner le contact.
 3. Si le contact possède plusieurs numéros, choisir dans la liste celui à appeler.
-4. La photo du contact est utilisée automatiquement si elle est disponible. Tu peux aussi choisir une photo personnalisée avec **Photo**.
+4. La photo du contact est utilisée automatiquement si elle est disponible. Tu peux aussi choisir une photo personnalisée avec **Photo**, puis zoomer et déplacer l’image pour choisir la partie centrale.
 5. Ajouter un widget **Contact favori** depuis le launcher, puis choisir le contact dans la configuration.
 6. Redimensionner le widget si nécessaire : il affiche une version compacte ou étendue avec le nom du contact.
 7. Appuyer sur le widget ou sur le badge téléphone pour lancer l’appel.
