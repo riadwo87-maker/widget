@@ -84,6 +84,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.add_contact_button).setOnClickListener {
             requestContactSelection()
         }
+        findViewById<Button>(R.id.open_shortcuts_button).setOnClickListener {
+            startActivity(Intent(this, ShortcutsActivity::class.java))
+        }
         if (!hasRequiredPermissions()) {
             permissionRequest.launch(REQUIRED_PERMISSIONS)
         }
@@ -218,6 +221,10 @@ class MainActivity : AppCompatActivity() {
                 pickPhoto.launch("image/*")
             }
             row.findViewById<Button>(R.id.item_delete_button).setOnClickListener {
+                val shortcutStore = ShortcutStore(this)
+                shortcutStore.getAll().filter { it.contactId == contact.contactId }.forEach { shortcut ->
+                    shortcutStore.delete(shortcut.id)
+                }
                 contactStore.remove(contact.contactId)
                 photoStore.delete(contact.contactId)
                 widgetContactStore.removeContact(contact.contactId)

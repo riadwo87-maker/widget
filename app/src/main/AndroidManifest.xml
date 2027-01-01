@@ -22,6 +22,14 @@
         </activity>
 
         <activity
+            android:name=".ShortcutsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ShortcutEditActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".CropImageActivity"
             android:exported="false" />
 

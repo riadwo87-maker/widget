@@ -66,16 +66,16 @@ class ContactWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val widgetContactStore = WidgetContactStore(context)
-            when (widgetContactStore.getStyle(appWidgetId)) {
+            val config = resolveConfig(context, appWidgetId)
+            when (config.style) {
                 WidgetContactStore.STYLE_FAVORITES -> {
-                    updateFavoritesWidget(context, appWidgetManager, appWidgetId)
+                    updateFavoritesWidget(context, appWidgetManager, appWidgetId, config)
                 }
                 WidgetContactStore.STYLE_INDIVIDUAL -> {
-                    updateIndividualWidget(context, appWidgetManager, appWidgetId)
+                    updateIndividualWidget(context, appWidgetManager, appWidgetId, config)
                 }
                 else -> {
-                    updateContactWidget(context, appWidgetManager, appWidgetId)
+                    updateContactWidget(context, appWidgetManager, appWidgetId, config)
                 }
             }
         }
@@ -83,22 +83,24 @@ class ContactWidgetProvider : AppWidgetProvider() {
         private fun updateContactWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
+            config: ResolvedWidgetConfig
         ) {
-            val widgetContactStore = WidgetContactStore(context)
-            val contact = getContactForWidget(context, widgetContactStore, appWidgetId)
+            val contact = config.contact
             val canCall = hasCallPermission(context)
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val expanded = isExpanded(options)
             val views = RemoteViews(context.packageName, R.layout.widget_contact_favorite)
-            applyTheme(context, views, appWidgetId)
+            applyTheme(views, config.theme)
             val photo = contact?.let { ContactPhotoStore(context).getBitmap(it.contactId) }
             if (photo == null) {
                 views.setImageViewResource(R.id.widget_contact_photo, R.drawable.ic_contact_placeholder)
             } else {
                 views.setImageViewBitmap(R.id.widget_contact_photo, photo)
             }
-            val contactName = getWidgetName(context, widgetContactStore, appWidgetId, contact)
+            val contactName = config.customName?.takeIf { it.isNotBlank() }
+                ?: contact?.displayName
+                ?: context.getString(R.string.widget_contact_placeholder)
             views.setContentDescription(R.id.widget_root, contactName)
             views.setContentDescription(R.id.widget_contact_photo, contactName)
             views.setViewVisibility(
@@ -108,7 +110,7 @@ class ContactWidgetProvider : AppWidgetProvider() {
             if (expanded) {
                 views.setTextViewText(R.id.widget_contact_name, contactName)
             }
-            val clickIntent = createClickIntent(context, appWidgetId, contact, canCall)
+            val clickIntent = createClickIntent(context, appWidgetId, config, canCall)
             views.setOnClickPendingIntent(R.id.widget_root, clickIntent)
             views.setOnClickPendingIntent(R.id.widget_contact_photo, clickIntent)
             views.setOnClickPendingIntent(R.id.widget_call_button, clickIntent)
@@ -118,33 +120,33 @@ class ContactWidgetProvider : AppWidgetProvider() {
         private fun updateIndividualWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
+            config: ResolvedWidgetConfig
         ) {
-            val widgetContactStore = WidgetContactStore(context)
-            val contact = getContactForWidget(context, widgetContactStore, appWidgetId)
+            val contact = config.contact
             val canCall = hasCallPermission(context)
             val views = RemoteViews(context.packageName, R.layout.widget_contact_individual)
-            applyTheme(context, views, appWidgetId)
+            applyTheme(views, config.theme)
             val photo = contact?.let { ContactPhotoStore(context).getSquareBitmap(it.contactId) }
             if (photo == null) {
                 views.setImageViewResource(R.id.widget_contact_photo, R.drawable.ic_contact_placeholder)
             } else {
                 views.setImageViewBitmap(R.id.widget_contact_photo, photo)
             }
-            val contactName = getWidgetName(context, widgetContactStore, appWidgetId, contact)
+            val contactName = config.customName?.takeIf { it.isNotBlank() }
+                ?: contact?.displayName
+                ?: context.getString(R.string.widget_contact_placeholder)
             views.setTextViewText(R.id.widget_contact_name, contactName)
             views.setContentDescription(R.id.widget_root, contactName)
             views.setContentDescription(R.id.widget_contact_photo, contactName)
-            val callIntent = createClickIntent(context, appWidgetId, contact, canCall)
-            val messageIntent = if (contact != null) {
-                val phoneNumber = widgetContactStore.getPhoneNumber(appWidgetId)
-                    ?: contact.phoneNumber
+            val callIntent = createClickIntent(context, appWidgetId, config, canCall)
+            val messageIntent = if (contact != null && config.phoneNumber != null) {
                 PendingIntent.getActivity(
                     context,
                     appWidgetId + 1000,
                     Intent(
                         Intent.ACTION_SENDTO,
-                        Uri.fromParts("smsto", phoneNumber, null)
+                        Uri.fromParts("smsto", config.phoneNumber, null)
                     ),
                     PENDING_INTENT_FLAGS
                 )
@@ -165,10 +167,11 @@ class ContactWidgetProvider : AppWidgetProvider() {
         private fun updateFavoritesWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
+            config: ResolvedWidgetConfig
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_contacts_favorites)
-            applyTheme(context, views, appWidgetId)
+            applyTheme(views, config.theme)
             val contacts = FavoriteContactStore(context).getAll()
             val canCall = hasCallPermission(context)
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
@@ -240,27 +243,35 @@ class ContactWidgetProvider : AppWidgetProvider() {
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
 
-        private fun getContactForWidget(
-            context: Context,
-            widgetContactStore: WidgetContactStore,
-            appWidgetId: Int
-        ): FavoriteContact? {
-            val contactId = widgetContactStore.getContactId(appWidgetId)
+        private fun resolveConfig(context: Context, appWidgetId: Int): ResolvedWidgetConfig {
+            val widgetContactStore = WidgetContactStore(context)
+            val shortcutId = widgetContactStore.getShortcutId(appWidgetId)
+            val shortcut = shortcutId?.let { ShortcutStore(context).getById(it) }
             val contacts = FavoriteContactStore(context).getAll()
-            return contacts.firstOrNull { it.contactId == contactId }
-                ?: if (contactId == null && contacts.size == 1) contacts.first() else null
-        }
-
-        private fun getWidgetName(
-            context: Context,
-            widgetContactStore: WidgetContactStore,
-            appWidgetId: Int,
-            contact: FavoriteContact?
-        ): String {
-            return widgetContactStore.getCustomName(appWidgetId)
-                ?.takeIf { it.isNotBlank() }
-                ?: contact?.displayName
-                ?: context.getString(R.string.widget_contact_placeholder)
+            val contact = if (shortcutId != null) {
+                shortcut?.let { item ->
+                    contacts.firstOrNull { it.contactId == item.contactId }
+                }
+            } else {
+                val contactId = widgetContactStore.getContactId(appWidgetId)
+                contacts.firstOrNull { it.contactId == contactId }
+                    ?: if (contactId == null && contacts.size == 1) contacts.first() else null
+            }
+            return ResolvedWidgetConfig(
+                contact = contact,
+                phoneNumber = if (shortcutId != null) {
+                    shortcut?.phoneNumber
+                } else {
+                    widgetContactStore.getPhoneNumber(appWidgetId) ?: contact?.phoneNumber
+                },
+                customName = if (shortcutId != null) {
+                    shortcut?.customName
+                } else {
+                    widgetContactStore.getCustomName(appWidgetId)
+                },
+                style = shortcut?.style ?: widgetContactStore.getStyle(appWidgetId),
+                theme = shortcut?.theme ?: widgetContactStore.getTheme(appWidgetId)
+            )
         }
 
         private fun hasCallPermission(context: Context): Boolean {
@@ -279,23 +290,21 @@ class ContactWidgetProvider : AppWidgetProvider() {
         private fun createClickIntent(
             context: Context,
             appWidgetId: Int,
-            contact: FavoriteContact?,
+            config: ResolvedWidgetConfig,
             canCall: Boolean
         ): PendingIntent {
-            if (contact != null && canCall) {
-                val phoneNumber = WidgetContactStore(context).getPhoneNumber(appWidgetId)
-                    ?: contact.phoneNumber
+            if (config.contact != null && canCall && config.phoneNumber != null) {
                 return PendingIntent.getActivity(
                     context,
                     appWidgetId,
                     Intent(
                         Intent.ACTION_CALL,
-                        Uri.fromParts("tel", phoneNumber, null)
+                        Uri.fromParts("tel", config.phoneNumber, null)
                     ),
                     PENDING_INTENT_FLAGS
                 )
             }
-            val setupIntent = if (contact == null) {
+            val setupIntent = if (config.contact == null) {
                 Intent(context, WidgetConfigActivity::class.java).putExtra(
                     AppWidgetManager.EXTRA_APPWIDGET_ID,
                     appWidgetId
@@ -311,9 +320,8 @@ class ContactWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        private fun applyTheme(context: Context, views: RemoteViews, appWidgetId: Int) {
-            val widgetContactStore = WidgetContactStore(context)
-            when (widgetContactStore.getTheme(appWidgetId)) {
+        private fun applyTheme(views: RemoteViews, theme: String) {
+            when (theme) {
                 WidgetContactStore.THEME_SHADOW -> {
                     views.setInt(
                         R.id.widget_root,
@@ -340,5 +348,13 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 }
             }
         }
+
+        private data class ResolvedWidgetConfig(
+            val contact: FavoriteContact?,
+            val phoneNumber: String?,
+            val customName: String?,
+            val style: String,
+            val theme: String
+        )
     }
 }

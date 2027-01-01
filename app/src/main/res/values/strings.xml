@@ -4,6 +4,12 @@
     <string name="widget_name">Contact favori</string>
     <string name="widget_description">Appelle directement un de tes contacts favoris</string>
     <string name="add_contact">Ajouter un contact</string>
+    <string name="my_shortcuts">Mes raccourcis</string>
+    <string name="add_shortcut">Ajouter un raccourci</string>
+    <string name="edit_shortcut">Modifier le raccourci</string>
+    <string name="no_shortcuts">Aucun raccourci</string>
+    <string name="shortcut_name_hint">Nom du raccourci</string>
+    <string name="edit">Modifier</string>
     <string name="choose_contact">Choisir un contact</string>
     <string name="choose_photo">Choisir une photo</string>
     <string name="photo_short">Photo</string>
@@ -29,6 +35,8 @@
     <string name="widget_config_no_contacts">Ajoute d’abord un contact dans l’application</string>
     <string name="widget_config_confirm">Valider</string>
     <string name="widget_name_hint">Nom du widget (optionnel)</string>
+    <string name="widget_config_shortcut_label">Raccourci</string>
+    <string name="widget_config_no_shortcuts">Crée d’abord un raccourci dans Mes raccourcis.</string>
     <string name="widget_config_contact_label">Contact</string>
     <string name="widget_config_number_label">Numéro à appeler</string>
     <string name="widget_config_style_label">Style du widget</string>

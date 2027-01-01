@@ -13,6 +13,14 @@ class WidgetContactStore(context: Context) {
         preferences.edit().putString(baseKey(appWidgetId), contactId).apply()
     }
 
+    fun getShortcutId(appWidgetId: Int): String? {
+        return preferences.getString(shortcutKey(appWidgetId), null)
+    }
+
+    fun setShortcutId(appWidgetId: Int, shortcutId: String) {
+        preferences.edit().putString(shortcutKey(appWidgetId), shortcutId).apply()
+    }
+
     fun getPhoneNumber(appWidgetId: Int): String? {
         return preferences.getString(phoneKey(appWidgetId), null)
     }
@@ -56,6 +64,7 @@ class WidgetContactStore(context: Context) {
             .remove(nameKey(appWidgetId))
             .remove(themeKey(appWidgetId))
             .remove(styleKey(appWidgetId))
+            .remove(shortcutKey(appWidgetId))
             .apply()
     }
 
@@ -94,6 +103,10 @@ class WidgetContactStore(context: Context) {
 
     private fun styleKey(appWidgetId: Int): String {
         return "${baseKey(appWidgetId)}_style"
+    }
+
+    private fun shortcutKey(appWidgetId: Int): String {
+        return "${baseKey(appWidgetId)}_shortcut"
     }
 
     companion object {
