@@ -14,6 +14,8 @@ Application Android pour appeler plusieurs contacts favoris, avec un widget par 
 
 Tu peux ajouter plusieurs contacts et plusieurs widgets pour un même contact. Dans la configuration de chaque widget, tu choisis le contact, le numéro à appeler, le style (**Contact individuel**, **Contacts favoris** ou **Contact 1 × 1**), le thème (**Contour**, **Ombre** ou **Dégradé**) et le nom du widget. Le contact, ses numéros et ses photos sont stockés localement dans l’application.
 
+Pour le style **Contacts favoris 4 × 1**, la configuration du widget permet de sélectionner les contacts à afficher. Le style **Contact individuel** correspond au format **2 × 2**.
+
 ## Mes raccourcis
 
 L’écran **Mes raccourcis** permet de créer un raccourci par numéro : choisir le contact, puis son numéro, avec un nom personnalisé, un style et un thème. Le même raccourci est utilisé dans l’application et dans la configuration du widget du launcher. Tu peux le modifier ou le supprimer depuis **Mes raccourcis**.

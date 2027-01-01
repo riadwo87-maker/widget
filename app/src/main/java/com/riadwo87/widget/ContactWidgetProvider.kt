@@ -172,7 +172,16 @@ class ContactWidgetProvider : AppWidgetProvider() {
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_contacts_favorites)
             applyTheme(views, config.theme)
-            val contacts = FavoriteContactStore(context).getAll()
+            val allContacts = FavoriteContactStore(context).getAll()
+            val selectedContactIds = WidgetContactStore(context)
+                .getFavoriteContactIds(appWidgetId)
+            val contacts = if (selectedContactIds == null) {
+                allContacts
+            } else {
+                selectedContactIds.mapNotNull { contactId ->
+                    allContacts.firstOrNull { it.contactId == contactId }
+                }
+            }
             val canCall = hasCallPermission(context)
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 40)
@@ -269,8 +278,12 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 } else {
                     widgetContactStore.getCustomName(appWidgetId)
                 },
-                style = shortcut?.style ?: widgetContactStore.getStyle(appWidgetId),
-                theme = shortcut?.theme ?: widgetContactStore.getTheme(appWidgetId)
+                style = widgetContactStore.getStyleOrNull(appWidgetId)
+                    ?: shortcut?.style
+                    ?: widgetContactStore.getStyle(appWidgetId),
+                theme = widgetContactStore.getThemeOrNull(appWidgetId)
+                    ?: shortcut?.theme
+                    ?: widgetContactStore.getTheme(appWidgetId)
             )
         }
 

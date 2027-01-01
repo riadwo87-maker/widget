@@ -1,6 +1,8 @@
 package com.riadwo87.widget
 
 import android.content.Context
+import org.json.JSONArray
+import org.json.JSONException
 
 class WidgetContactStore(context: Context) {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -45,6 +47,10 @@ class WidgetContactStore(context: Context) {
         return preferences.getString(themeKey(appWidgetId), THEME_BORDER) ?: THEME_BORDER
     }
 
+    fun getThemeOrNull(appWidgetId: Int): String? {
+        return preferences.getString(themeKey(appWidgetId), null)
+    }
+
     fun setTheme(appWidgetId: Int, theme: String) {
         preferences.edit().putString(themeKey(appWidgetId), theme).apply()
     }
@@ -53,8 +59,32 @@ class WidgetContactStore(context: Context) {
         return preferences.getString(styleKey(appWidgetId), STYLE_CONTACT_1X1) ?: STYLE_CONTACT_1X1
     }
 
+    fun getStyleOrNull(appWidgetId: Int): String? {
+        return preferences.getString(styleKey(appWidgetId), null)
+    }
+
     fun setStyle(appWidgetId: Int, style: String) {
         preferences.edit().putString(styleKey(appWidgetId), style).apply()
+    }
+
+    fun getFavoriteContactIds(appWidgetId: Int): List<String>? {
+        val json = preferences.getString(favoritesKey(appWidgetId), null) ?: return null
+        return try {
+            val array = JSONArray(json)
+            val contactIds = mutableListOf<String>()
+            for (index in 0 until array.length()) {
+                contactIds.add(array.getString(index))
+            }
+            contactIds
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
+    fun setFavoriteContactIds(appWidgetId: Int, contactIds: List<String>) {
+        val array = JSONArray()
+        contactIds.forEach { array.put(it) }
+        preferences.edit().putString(favoritesKey(appWidgetId), array.toString()).apply()
     }
 
     fun remove(appWidgetId: Int) {
@@ -65,6 +95,7 @@ class WidgetContactStore(context: Context) {
             .remove(themeKey(appWidgetId))
             .remove(styleKey(appWidgetId))
             .remove(shortcutKey(appWidgetId))
+            .remove(favoritesKey(appWidgetId))
             .apply()
     }
 
@@ -107,6 +138,10 @@ class WidgetContactStore(context: Context) {
 
     private fun shortcutKey(appWidgetId: Int): String {
         return "${baseKey(appWidgetId)}_shortcut"
+    }
+
+    private fun favoritesKey(appWidgetId: Int): String {
+        return "${baseKey(appWidgetId)}_favorites"
     }
 
     companion object {

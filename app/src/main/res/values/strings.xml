@@ -41,8 +41,11 @@
     <string name="widget_config_number_label">Numéro à appeler</string>
     <string name="widget_config_style_label">Style du widget</string>
     <string name="widget_config_theme_label">Thème du widget</string>
-    <string name="style_individual">Contact individuel</string>
-    <string name="style_favorites">Contacts favoris</string>
+    <string name="style_individual">Contact individuel 2 × 2</string>
+    <string name="style_favorites">Contacts favoris 4 × 1</string>
+    <string name="widget_config_favorites_title">Choisir les contacts favoris</string>
+    <string name="widget_config_no_favorites">Aucun contact sélectionné</string>
+    <string name="widget_config_select_favorites">Sélectionne au moins un contact.</string>
     <string name="style_contact_1x1">Contact 1 × 1</string>
     <string name="theme_border">Contour</string>
     <string name="theme_shadow">Ombre</string>
