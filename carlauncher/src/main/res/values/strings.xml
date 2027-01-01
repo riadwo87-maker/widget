@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Launcher</string>
+    <string name="calls">Appels</string>
+    <string name="music">Musique</string>
+    <string name="navigation">Navigation</string>
+    <string name="messages">Messages</string>
+    <string name="settings">Réglages</string>
+    <string name="calls_title">Appels</string>
+    <string name="no_contacts">Aucun contact avec numéro</string>
+    <string name="call">Appeler</string>
+    <string name="permissions_required">Autorisations Contacts et Téléphone nécessaires</string>
+    <string name="no_app">Aucune application disponible pour cette action.</string>
+</resources>
