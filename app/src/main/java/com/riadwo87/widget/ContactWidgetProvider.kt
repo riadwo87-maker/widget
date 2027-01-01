@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 
@@ -19,6 +20,22 @@ class ContactWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         updateWidgets(context, appWidgetManager, appWidgetIds)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle?
+    ) {
+        updateWidget(context, appWidgetManager, appWidgetId)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        val widgetContactStore = WidgetContactStore(context)
+        appWidgetIds.forEach { appWidgetId ->
+            widgetContactStore.remove(appWidgetId)
+        }
     }
 
     companion object {
@@ -45,14 +62,26 @@ class ContactWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val contact = FavoriteContactStore(context).get()
+            val contactId = WidgetContactStore(context).getContactId(appWidgetId)
+            val contacts = FavoriteContactStore(context).getAll()
+            val contact = contacts.firstOrNull { it.contactId == contactId }
+                ?: if (contactId == null && contacts.size == 1) contacts.first() else null
             val canCall = ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.CALL_PHONE
             ) == PackageManager.PERMISSION_GRANTED
-            val views = RemoteViews(context.packageName, R.layout.widget_contact_favorite)
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 40)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 40)
+            val expanded = width >= 110 && height >= 110
+            val layout = if (expanded) {
+                R.layout.widget_contact_favorite_expanded
+            } else {
+                R.layout.widget_contact_favorite
+            }
+            val views = RemoteViews(context.packageName, layout)
             val clickIntent: PendingIntent
-            val photo = ContactPhotoStore(context).getBitmap()
+            val photo = contact?.let { ContactPhotoStore(context).getBitmap(it.contactId) }
 
             if (photo == null) {
                 views.setImageViewResource(R.id.widget_contact_photo, R.drawable.ic_contact_placeholder)
@@ -64,6 +93,9 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 ?: context.getString(R.string.widget_contact_placeholder)
             views.setContentDescription(R.id.widget_root, contactName)
             views.setContentDescription(R.id.widget_contact_photo, contactName)
+            if (expanded) {
+                views.setTextViewText(R.id.widget_contact_name, contactName)
+            }
 
             if (contact != null && canCall) {
                 views.setContentDescription(
@@ -85,7 +117,14 @@ class ContactWidgetProvider : AppWidgetProvider() {
                     R.id.widget_call_button,
                     context.getString(R.string.widget_configure)
                 )
-                val setupIntent = Intent(context, MainActivity::class.java)
+                val setupIntent = if (contact == null) {
+                    Intent(context, WidgetConfigActivity::class.java).putExtra(
+                        AppWidgetManager.EXTRA_APPWIDGET_ID,
+                        appWidgetId
+                    )
+                } else {
+                    Intent(context, MainActivity::class.java)
+                }
                 clickIntent = PendingIntent.getActivity(
                     context,
                     appWidgetId,

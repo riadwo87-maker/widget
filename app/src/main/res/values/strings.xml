@@ -2,9 +2,12 @@
 <resources>
     <string name="app_name">Contact favori</string>
     <string name="widget_name">Contact favori</string>
-    <string name="widget_description">Appelle directement votre contact favori</string>
+    <string name="widget_description">Appelle directement un de tes contacts favoris</string>
+    <string name="add_contact">Ajouter un contact</string>
     <string name="choose_contact">Choisir un contact</string>
     <string name="choose_photo">Choisir une photo</string>
+    <string name="photo_short">Photo</string>
+    <string name="delete">Supprimer</string>
     <string name="choose_phone_number">Choisir le numéro de %1$s</string>
     <string name="no_contact_selected">Aucun contact sélectionné</string>
     <string name="selected_contact">%1$s\n%2$s</string>
@@ -18,4 +21,9 @@
     <string name="widget_photo_description">Photo du contact favori</string>
     <string name="widget_call">Appeler</string>
     <string name="widget_configure">Configurer</string>
+    <string name="widget_config_title">Configurer le widget</string>
+    <string name="widget_config_choose">Choisis un contact dans la liste</string>
+    <string name="widget_config_no_contacts">Ajoute d’abord un contact dans l’application</string>
+    <string name="widget_config_confirm">Valider</string>
+    <string name="car_no_contacts">Ajoute des contacts favoris dans l’application téléphone.</string>
 </resources>

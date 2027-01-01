@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="80dp">
+
+        <ImageView
+            android:id="@+id/widget_contact_photo"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_photo_background"
+            android:contentDescription="@string/widget_photo_description"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_contact_placeholder" />
+
+        <ImageView
+            android:id="@+id/widget_call_button"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/widget_phone_badge_background"
+            android:contentDescription="@string/widget_call"
+            android:padding="4dp"
+            android:src="@drawable/ic_phone_white" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_contact_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:shadowColor="@color/black"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2"
+        android:text="@string/widget_contact_placeholder"
+        android:textColor="@color/white"
+        android:textSize="16sp" />
+</LinearLayout>

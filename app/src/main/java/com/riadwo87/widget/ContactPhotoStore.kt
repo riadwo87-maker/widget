@@ -15,26 +15,31 @@ import java.io.IOException
 import java.io.InputStream
 
 class ContactPhotoStore(context: Context) {
-    private val photoFile = File(context.filesDir, PHOTO_FILE_NAME)
+    private val directory = File(context.filesDir, "contact_photos").apply { mkdirs() }
 
-    fun saveFromContentUri(context: Context, uri: Uri): Boolean {
-        return saveFromStream(context.contentResolver.openInputStream(uri))
+    fun saveFromContentUri(context: Context, contactId: String, uri: Uri): Boolean {
+        return saveFromStream(contactId, context.contentResolver.openInputStream(uri))
     }
 
-    fun saveFromContact(context: Context, contactUri: Uri): Boolean {
+    fun saveFromContact(context: Context, contactId: String, contactUri: Uri): Boolean {
         val stream = ContactsContract.Contacts.openContactPhotoInputStream(
             context.contentResolver,
             contactUri
         )
-        return saveFromStream(stream)
+        return saveFromStream(contactId, stream)
     }
 
-    fun getBitmap(): Bitmap? {
-        if (!photoFile.exists()) return null
-        return BitmapFactory.decodeFile(photoFile.absolutePath)
+    fun getBitmap(contactId: String): Bitmap? {
+        val file = photoFile(contactId)
+        if (!file.exists()) return null
+        return BitmapFactory.decodeFile(file.absolutePath)
     }
 
-    private fun saveFromStream(stream: InputStream?): Boolean {
+    fun delete(contactId: String) {
+        photoFile(contactId).delete()
+    }
+
+    private fun saveFromStream(contactId: String, stream: InputStream?): Boolean {
         if (stream == null) return false
         val source = stream.use { BitmapFactory.decodeStream(it) } ?: return false
         val size = minOf(source.width, source.height)
@@ -49,7 +54,7 @@ class ContactPhotoStore(context: Context) {
         val radius = OUTPUT_SIZE / 2f
         canvas.drawCircle(radius, radius, radius, paint)
         val saved = try {
-            FileOutputStream(photoFile).use { outputStream ->
+            FileOutputStream(photoFile(contactId)).use { outputStream ->
                 output.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
             }
         } catch (_: IOException) {
@@ -59,8 +64,11 @@ class ContactPhotoStore(context: Context) {
         return saved
     }
 
+    private fun photoFile(contactId: String): File {
+        return File(directory, "${contactId.hashCode()}.png")
+    }
+
     private companion object {
-        const val PHOTO_FILE_NAME = "favorite_contact_photo.png"
         const val OUTPUT_SIZE = 256
     }
 }
