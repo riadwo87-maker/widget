@@ -11,6 +11,8 @@ Application Android avec un widget d’écran d’accueil pour appeler directeme
 5. Ajouter le widget **Contact favori** depuis le launcher du téléphone.
 6. Appuyer sur le widget ou sur le badge téléphone pour lancer l’appel.
 
+Le widget occupe une cellule **1 × 1** et affiche la photo circulaire avec le badge téléphone.
+
 L’appel utilise l’action Android `ACTION_CALL` et ne passe pas par l’écran du composeur. La permission `CALL_PHONE` est donc nécessaire. Sans contact configuré ou sans cette permission, le widget ouvre l’application pour la configuration.
 
 Le contact favori, son numéro et sa photo sont stockés localement dans l’application.

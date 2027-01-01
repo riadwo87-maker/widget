@@ -60,14 +60,10 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 views.setImageViewBitmap(R.id.widget_contact_photo, photo)
             }
 
-            if (contact == null) {
-                views.setTextViewText(
-                    R.id.widget_contact_name,
-                    context.getString(R.string.widget_contact_placeholder)
-                )
-            } else {
-                views.setTextViewText(R.id.widget_contact_name, contact.displayName)
-            }
+            val contactName = contact?.displayName
+                ?: context.getString(R.string.widget_contact_placeholder)
+            views.setContentDescription(R.id.widget_root, contactName)
+            views.setContentDescription(R.id.widget_contact_photo, contactName)
 
             if (contact != null && canCall) {
                 views.setContentDescription(
