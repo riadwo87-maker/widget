@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 
@@ -74,12 +75,7 @@ class ContactWidgetProvider : AppWidgetProvider() {
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 40)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 40)
             val expanded = width >= 110 && height >= 110
-            val layout = if (expanded) {
-                R.layout.widget_contact_favorite_expanded
-            } else {
-                R.layout.widget_contact_favorite
-            }
-            val views = RemoteViews(context.packageName, layout)
+            val views = RemoteViews(context.packageName, R.layout.widget_contact_favorite)
             val clickIntent: PendingIntent
             val photo = contact?.let { ContactPhotoStore(context).getBitmap(it.contactId) }
 
@@ -93,6 +89,10 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 ?: context.getString(R.string.widget_contact_placeholder)
             views.setContentDescription(R.id.widget_root, contactName)
             views.setContentDescription(R.id.widget_contact_photo, contactName)
+            views.setViewVisibility(
+                R.id.widget_contact_name,
+                if (expanded) View.VISIBLE else View.GONE
+            )
             if (expanded) {
                 views.setTextViewText(R.id.widget_contact_name, contactName)
             }

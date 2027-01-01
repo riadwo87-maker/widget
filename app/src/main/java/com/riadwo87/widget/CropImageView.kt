@@ -113,15 +113,16 @@ class CropImageView @JvmOverloads constructor(
     fun getCroppedBitmap(): Bitmap? {
         val source = source ?: return null
         if (!initialized) return null
-        val inverse = Matrix()
-        if (!imageMatrix.invert(inverse)) return null
-        val crop = RectF(frameRect)
-        inverse.mapRect(crop)
-        val left = crop.left.toInt().coerceIn(0, source.width - 1)
-        val top = crop.top.toInt().coerceIn(0, source.height - 1)
-        val right = crop.right.toInt().coerceIn(left + 1, source.width)
-        val bottom = crop.bottom.toInt().coerceIn(top + 1, source.height)
-        return Bitmap.createBitmap(source, left, top, right - left, bottom - top)
+        val output = Bitmap.createBitmap(OUTPUT_SIZE, OUTPUT_SIZE, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val scale = OUTPUT_SIZE / frameRect.width()
+        canvas.save()
+        canvas.scale(scale, scale)
+        canvas.translate(-frameRect.left, -frameRect.top)
+        canvas.drawBitmap(source, imageMatrix, paint)
+        canvas.restore()
+        return output
     }
 
     private fun initialize() {
@@ -177,5 +178,9 @@ class CropImageView @JvmOverloads constructor(
         val dx = event.getX(0) - event.getX(1)
         val dy = event.getY(0) - event.getY(1)
         return sqrt(dx * dx + dy * dy)
+    }
+
+    private companion object {
+        const val OUTPUT_SIZE = 256
     }
 }
