@@ -41,12 +41,21 @@ class WidgetContactStore(context: Context) {
         preferences.edit().putString(themeKey(appWidgetId), theme).apply()
     }
 
+    fun getStyle(appWidgetId: Int): String {
+        return preferences.getString(styleKey(appWidgetId), STYLE_CONTACT_1X1) ?: STYLE_CONTACT_1X1
+    }
+
+    fun setStyle(appWidgetId: Int, style: String) {
+        preferences.edit().putString(styleKey(appWidgetId), style).apply()
+    }
+
     fun remove(appWidgetId: Int) {
         preferences.edit()
             .remove(baseKey(appWidgetId))
             .remove(phoneKey(appWidgetId))
             .remove(nameKey(appWidgetId))
             .remove(themeKey(appWidgetId))
+            .remove(styleKey(appWidgetId))
             .apply()
     }
 
@@ -60,6 +69,7 @@ class WidgetContactStore(context: Context) {
                     editor.remove(phoneKey(appWidgetId))
                     editor.remove(nameKey(appWidgetId))
                     editor.remove(themeKey(appWidgetId))
+                    editor.remove(styleKey(appWidgetId))
                 }
             }
         }
@@ -82,10 +92,17 @@ class WidgetContactStore(context: Context) {
         return "${baseKey(appWidgetId)}_theme"
     }
 
+    private fun styleKey(appWidgetId: Int): String {
+        return "${baseKey(appWidgetId)}_style"
+    }
+
     companion object {
         const val THEME_BORDER = "border"
         const val THEME_SHADOW = "shadow"
         const val THEME_GRADIENT = "gradient"
+        const val STYLE_CONTACT_1X1 = "contact_1x1"
+        const val STYLE_INDIVIDUAL = "individual"
+        const val STYLE_FAVORITES = "favorites"
         private const val PREFERENCES_NAME = "widget_contacts"
         private const val KEY_PREFIX = "widget_"
     }

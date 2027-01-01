@@ -22,6 +22,7 @@ class WidgetConfigActivity : AppCompatActivity() {
     private lateinit var widgetContactStore: WidgetContactStore
     private lateinit var contactSpinner: Spinner
     private lateinit var numberSpinner: Spinner
+    private lateinit var styleSpinner: Spinner
     private lateinit var themeSpinner: Spinner
     private lateinit var nameInput: EditText
     private lateinit var confirmButton: Button
@@ -32,6 +33,11 @@ class WidgetConfigActivity : AppCompatActivity() {
         WidgetContactStore.THEME_BORDER,
         WidgetContactStore.THEME_SHADOW,
         WidgetContactStore.THEME_GRADIENT
+    )
+    private val styleIds = listOf(
+        WidgetContactStore.STYLE_INDIVIDUAL,
+        WidgetContactStore.STYLE_FAVORITES,
+        WidgetContactStore.STYLE_CONTACT_1X1
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,10 +56,20 @@ class WidgetConfigActivity : AppCompatActivity() {
         widgetContactStore = WidgetContactStore(this)
         contactSpinner = findViewById(R.id.widget_contact_spinner)
         numberSpinner = findViewById(R.id.widget_number_spinner)
+        styleSpinner = findViewById(R.id.widget_style_spinner)
         themeSpinner = findViewById(R.id.widget_theme_spinner)
         nameInput = findViewById(R.id.widget_name_input)
         confirmButton = findViewById(R.id.confirm_widget_button)
         messageText = findViewById(R.id.widget_config_message)
+        styleSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            listOf(
+                getString(R.string.style_individual),
+                getString(R.string.style_favorites),
+                getString(R.string.style_contact_1x1)
+            )
+        )
         themeSpinner.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
@@ -115,6 +131,8 @@ class WidgetConfigActivity : AppCompatActivity() {
             contactSpinner.setSelection(contactIndex)
         }
         nameInput.setText(widgetContactStore.getCustomName(appWidgetId))
+        val styleIndex = styleIds.indexOf(widgetContactStore.getStyle(appWidgetId))
+        styleSpinner.setSelection(if (styleIndex >= 0) styleIndex else 2)
         val themeIndex = themeIds.indexOf(widgetContactStore.getTheme(appWidgetId))
         themeSpinner.setSelection(if (themeIndex >= 0) themeIndex else 0)
         val selectedContact = contacts.getOrNull(contactSpinner.selectedItemPosition)
@@ -177,6 +195,11 @@ class WidgetConfigActivity : AppCompatActivity() {
         widgetContactStore.setContact(appWidgetId, contact.contactId)
         widgetContactStore.setPhoneNumber(appWidgetId, phoneNumber)
         widgetContactStore.setCustomName(appWidgetId, nameInput.text.toString().trim())
+        widgetContactStore.setStyle(
+            appWidgetId,
+            styleIds.getOrNull(styleSpinner.selectedItemPosition)
+                ?: WidgetContactStore.STYLE_CONTACT_1X1
+        )
         widgetContactStore.setTheme(
             appWidgetId,
             themeIds.getOrNull(themeSpinner.selectedItemPosition)

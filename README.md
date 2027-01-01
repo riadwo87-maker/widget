@@ -12,7 +12,7 @@ Application Android pour appeler plusieurs contacts favoris, avec un widget par 
 6. Redimensionner le widget si nécessaire : la photo suit sa taille et le nom apparaît en grand format.
 7. Appuyer sur le widget ou sur le badge téléphone pour lancer l’appel.
 
-Tu peux ajouter plusieurs contacts et plusieurs widgets pour un même contact. Dans la configuration de chaque widget, tu choisis le contact, le numéro à appeler, le thème (**Contour**, **Ombre** ou **Dégradé**) et le nom du widget. Le contact, ses numéros et ses photos sont stockés localement dans l’application.
+Tu peux ajouter plusieurs contacts et plusieurs widgets pour un même contact. Dans la configuration de chaque widget, tu choisis le contact, le numéro à appeler, le style (**Contact individuel**, **Contacts favoris** ou **Contact 1 × 1**), le thème (**Contour**, **Ombre** ou **Dégradé**) et le nom du widget. Le contact, ses numéros et ses photos sont stockés localement dans l’application.
 
 ## Android Auto
 

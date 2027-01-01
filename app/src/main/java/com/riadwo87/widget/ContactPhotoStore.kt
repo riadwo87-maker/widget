@@ -35,13 +35,20 @@ class ContactPhotoStore(context: Context) {
         val x = (source.width - size) / 2
         val y = (source.height - size) / 2
         val square = Bitmap.createBitmap(source, x, y, size, size)
+        val squareSaved = try {
+            FileOutputStream(squarePhotoFile(contactId)).use { outputStream ->
+                square.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+            }
+        } catch (_: IOException) {
+            false
+        }
         val output = Bitmap.createBitmap(OUTPUT_SIZE, OUTPUT_SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.setShader(BitmapShader(square, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP))
         val radius = OUTPUT_SIZE / 2f
         canvas.drawCircle(radius, radius, radius, paint)
-        val saved = try {
+        val circularSaved = try {
             FileOutputStream(photoFile(contactId)).use { outputStream ->
                 output.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
             }
@@ -49,7 +56,7 @@ class ContactPhotoStore(context: Context) {
             false
         }
         output.recycle()
-        return saved
+        return squareSaved && circularSaved
     }
 
     fun getBitmap(contactId: String): Bitmap? {
@@ -58,8 +65,17 @@ class ContactPhotoStore(context: Context) {
         return BitmapFactory.decodeFile(file.absolutePath)
     }
 
+    fun getSquareBitmap(contactId: String): Bitmap? {
+        val file = squarePhotoFile(contactId)
+        if (file.exists()) {
+            return BitmapFactory.decodeFile(file.absolutePath)
+        }
+        return getBitmap(contactId)
+    }
+
     fun delete(contactId: String) {
         photoFile(contactId).delete()
+        squarePhotoFile(contactId).delete()
     }
 
     private fun saveFromStream(contactId: String, stream: InputStream?): Boolean {
@@ -70,6 +86,10 @@ class ContactPhotoStore(context: Context) {
 
     private fun photoFile(contactId: String): File {
         return File(directory, "${contactId.hashCode()}.png")
+    }
+
+    private fun squarePhotoFile(contactId: String): File {
+        return File(directory, "${contactId.hashCode()}_square.png")
     }
 
     private companion object {
