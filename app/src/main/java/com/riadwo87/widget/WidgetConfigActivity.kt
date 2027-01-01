@@ -1,22 +1,38 @@
 package com.riadwo87.widget
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.ContactsContract
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
 class WidgetConfigActivity : AppCompatActivity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var contactStore: FavoriteContactStore
     private lateinit var widgetContactStore: WidgetContactStore
-    private lateinit var spinner: Spinner
+    private lateinit var contactSpinner: Spinner
+    private lateinit var numberSpinner: Spinner
+    private lateinit var themeSpinner: Spinner
+    private lateinit var nameInput: EditText
     private lateinit var confirmButton: Button
     private lateinit var messageText: TextView
     private var contacts = emptyList<FavoriteContact>()
+    private var initializing = false
+    private val themeIds = listOf(
+        WidgetContactStore.THEME_BORDER,
+        WidgetContactStore.THEME_SHADOW,
+        WidgetContactStore.THEME_GRADIENT
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,9 +48,36 @@ class WidgetConfigActivity : AppCompatActivity() {
         setResult(RESULT_CANCELED)
         contactStore = FavoriteContactStore(this)
         widgetContactStore = WidgetContactStore(this)
-        spinner = findViewById(R.id.widget_contact_spinner)
+        contactSpinner = findViewById(R.id.widget_contact_spinner)
+        numberSpinner = findViewById(R.id.widget_number_spinner)
+        themeSpinner = findViewById(R.id.widget_theme_spinner)
+        nameInput = findViewById(R.id.widget_name_input)
         confirmButton = findViewById(R.id.confirm_widget_button)
         messageText = findViewById(R.id.widget_config_message)
+        themeSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            listOf(
+                getString(R.string.theme_border),
+                getString(R.string.theme_shadow),
+                getString(R.string.theme_gradient)
+            )
+        )
+        contactSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                if (initializing) return
+                val contact = contacts.getOrNull(position) ?: return
+                loadPhoneNumbers(contact, null)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
         confirmButton.setOnClickListener { confirm() }
         findViewById<Button>(R.id.open_contacts_button).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
@@ -52,25 +95,93 @@ class WidgetConfigActivity : AppCompatActivity() {
         contacts = contactStore.getAll()
         if (contacts.isEmpty()) {
             messageText.setText(R.string.widget_config_no_contacts)
-            spinner.isEnabled = false
+            contactSpinner.isEnabled = false
+            numberSpinner.isEnabled = false
             confirmButton.isEnabled = false
             return
         }
-        messageText.setText(R.string.widget_config_choose)
+        initializing = true
         val adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
-            contacts.map { "${it.displayName} — ${it.phoneNumber}" }
+            contacts.map { it.displayName }
         )
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinner.adapter = adapter
-        spinner.isEnabled = true
+        contactSpinner.adapter = adapter
+        val contactIndex = contacts.indexOfFirst {
+            it.contactId == widgetContactStore.getContactId(appWidgetId)
+        }
+        if (contactIndex >= 0) {
+            contactSpinner.setSelection(contactIndex)
+        }
+        nameInput.setText(widgetContactStore.getCustomName(appWidgetId))
+        val themeIndex = themeIds.indexOf(widgetContactStore.getTheme(appWidgetId))
+        themeSpinner.setSelection(if (themeIndex >= 0) themeIndex else 0)
+        val selectedContact = contacts.getOrNull(contactSpinner.selectedItemPosition)
+            ?: contacts.first()
+        loadPhoneNumbers(selectedContact, widgetContactStore.getPhoneNumber(appWidgetId))
+        messageText.setText(R.string.widget_config_choose)
+        contactSpinner.isEnabled = true
         confirmButton.isEnabled = true
+        initializing = false
+    }
+
+    private fun loadPhoneNumbers(contact: FavoriteContact, preferredNumber: String?) {
+        val numbers = queryPhoneNumbers(contact.contactId)
+        val items = if (numbers.isEmpty()) listOf(contact.phoneNumber) else numbers
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, items)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        numberSpinner.adapter = adapter
+        numberSpinner.isEnabled = numbers.isNotEmpty()
+        if (preferredNumber != null) {
+            val index = items.indexOf(preferredNumber)
+            if (index >= 0) {
+                numberSpinner.setSelection(index)
+            }
+        }
+    }
+
+    private fun queryPhoneNumbers(contactId: String): List<String> {
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.READ_CONTACTS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return emptyList()
+        }
+        val projection = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
+        return contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            projection,
+            "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+            arrayOf(contactId),
+            null
+        )?.use { cursor ->
+            val numbers = linkedSetOf<String>()
+            val numberIndex = cursor.getColumnIndexOrThrow(
+                ContactsContract.CommonDataKinds.Phone.NUMBER
+            )
+            while (cursor.moveToNext()) {
+                val number = cursor.getString(numberIndex)
+                if (!number.isNullOrBlank()) {
+                    numbers.add(number)
+                }
+            }
+            numbers.toList()
+        } ?: emptyList()
     }
 
     private fun confirm() {
-        val contact = contacts.getOrNull(spinner.selectedItemPosition) ?: return
+        val contact = contacts.getOrNull(contactSpinner.selectedItemPosition) ?: return
+        val phoneNumber = numberSpinner.selectedItem as? String ?: contact.phoneNumber
         widgetContactStore.setContact(appWidgetId, contact.contactId)
+        widgetContactStore.setPhoneNumber(appWidgetId, phoneNumber)
+        widgetContactStore.setCustomName(appWidgetId, nameInput.text.toString().trim())
+        widgetContactStore.setTheme(
+            appWidgetId,
+            themeIds.getOrNull(themeSpinner.selectedItemPosition)
+                ?: WidgetContactStore.THEME_BORDER
+        )
         ContactWidgetProvider.updateAllWidgets(this)
         setResult(RESULT_OK)
         finish()

@@ -6,33 +6,87 @@ class WidgetContactStore(context: Context) {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     fun getContactId(appWidgetId: Int): String? {
-        return preferences.getString(key(appWidgetId), null)
+        return preferences.getString(baseKey(appWidgetId), null)
     }
 
     fun setContact(appWidgetId: Int, contactId: String) {
-        preferences.edit().putString(key(appWidgetId), contactId).apply()
+        preferences.edit().putString(baseKey(appWidgetId), contactId).apply()
+    }
+
+    fun getPhoneNumber(appWidgetId: Int): String? {
+        return preferences.getString(phoneKey(appWidgetId), null)
+    }
+
+    fun setPhoneNumber(appWidgetId: Int, phoneNumber: String) {
+        preferences.edit().putString(phoneKey(appWidgetId), phoneNumber).apply()
+    }
+
+    fun getCustomName(appWidgetId: Int): String? {
+        return preferences.getString(nameKey(appWidgetId), null)
+    }
+
+    fun setCustomName(appWidgetId: Int, customName: String) {
+        if (customName.isBlank()) {
+            preferences.edit().remove(nameKey(appWidgetId)).apply()
+        } else {
+            preferences.edit().putString(nameKey(appWidgetId), customName).apply()
+        }
+    }
+
+    fun getTheme(appWidgetId: Int): String {
+        return preferences.getString(themeKey(appWidgetId), THEME_BORDER) ?: THEME_BORDER
+    }
+
+    fun setTheme(appWidgetId: Int, theme: String) {
+        preferences.edit().putString(themeKey(appWidgetId), theme).apply()
     }
 
     fun remove(appWidgetId: Int) {
-        preferences.edit().remove(key(appWidgetId)).apply()
+        preferences.edit()
+            .remove(baseKey(appWidgetId))
+            .remove(phoneKey(appWidgetId))
+            .remove(nameKey(appWidgetId))
+            .remove(themeKey(appWidgetId))
+            .apply()
     }
 
     fun removeContact(contactId: String) {
         val editor = preferences.edit()
-        preferences.all.keys.filter { it.startsWith(KEY_PREFIX) }.forEach { key ->
-            if (preferences.getString(key, null) == contactId) {
-                editor.remove(key)
+        preferences.all.keys.filter { it.matches(Regex("widget_\\d+")) }.forEach { base ->
+            if (preferences.getString(base, null) == contactId) {
+                val appWidgetId = base.removePrefix(KEY_PREFIX).toIntOrNull()
+                if (appWidgetId != null) {
+                    editor.remove(base)
+                    editor.remove(phoneKey(appWidgetId))
+                    editor.remove(nameKey(appWidgetId))
+                    editor.remove(themeKey(appWidgetId))
+                }
             }
         }
         editor.apply()
     }
 
-    private fun key(appWidgetId: Int): String {
+    private fun baseKey(appWidgetId: Int): String {
         return "$KEY_PREFIX$appWidgetId"
     }
 
-    private companion object {
-        const val PREFERENCES_NAME = "widget_contacts"
-        const val KEY_PREFIX = "widget_"
+    private fun phoneKey(appWidgetId: Int): String {
+        return "${baseKey(appWidgetId)}_phone"
+    }
+
+    private fun nameKey(appWidgetId: Int): String {
+        return "${baseKey(appWidgetId)}_name"
+    }
+
+    private fun themeKey(appWidgetId: Int): String {
+        return "${baseKey(appWidgetId)}_theme"
+    }
+
+    companion object {
+        const val THEME_BORDER = "border"
+        const val THEME_SHADOW = "shadow"
+        const val THEME_GRADIENT = "gradient"
+        private const val PREFERENCES_NAME = "widget_contacts"
+        private const val KEY_PREFIX = "widget_"
     }
 }

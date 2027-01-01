@@ -63,7 +63,8 @@ class ContactWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val contactId = WidgetContactStore(context).getContactId(appWidgetId)
+            val widgetContactStore = WidgetContactStore(context)
+            val contactId = widgetContactStore.getContactId(appWidgetId)
             val contacts = FavoriteContactStore(context).getAll()
             val contact = contacts.firstOrNull { it.contactId == contactId }
                 ?: if (contactId == null && contacts.size == 1) contacts.first() else null
@@ -85,7 +86,9 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 views.setImageViewBitmap(R.id.widget_contact_photo, photo)
             }
 
-            val contactName = contact?.displayName
+            val contactName = widgetContactStore.getCustomName(appWidgetId)
+                ?.takeIf { it.isNotBlank() }
+                ?: contact?.displayName
                 ?: context.getString(R.string.widget_contact_placeholder)
             views.setContentDescription(R.id.widget_root, contactName)
             views.setContentDescription(R.id.widget_contact_photo, contactName)
@@ -97,14 +100,43 @@ class ContactWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_contact_name, contactName)
             }
 
+            when (widgetContactStore.getTheme(appWidgetId)) {
+                WidgetContactStore.THEME_SHADOW -> {
+                    views.setInt(
+                        R.id.widget_root,
+                        "setBackgroundResource",
+                        R.drawable.widget_theme_shadow
+                    )
+                    views.setFloat(R.id.widget_root, "setElevation", 6f)
+                }
+                WidgetContactStore.THEME_GRADIENT -> {
+                    views.setInt(
+                        R.id.widget_root,
+                        "setBackgroundResource",
+                        R.drawable.widget_theme_gradient
+                    )
+                    views.setFloat(R.id.widget_root, "setElevation", 2f)
+                }
+                else -> {
+                    views.setInt(
+                        R.id.widget_root,
+                        "setBackgroundResource",
+                        R.drawable.widget_theme_border
+                    )
+                    views.setFloat(R.id.widget_root, "setElevation", 0f)
+                }
+            }
+
             if (contact != null && canCall) {
                 views.setContentDescription(
                     R.id.widget_call_button,
                     context.getString(R.string.widget_call)
                 )
+                val phoneNumber = widgetContactStore.getPhoneNumber(appWidgetId)
+                    ?: contact.phoneNumber
                 val callIntent = Intent(
                     Intent.ACTION_CALL,
-                    Uri.fromParts("tel", contact.phoneNumber, null)
+                    Uri.fromParts("tel", phoneNumber, null)
                 )
                 clickIntent = PendingIntent.getActivity(
                     context,

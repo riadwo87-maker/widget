@@ -27,5 +27,12 @@
     <string name="widget_config_choose">Choisis un contact dans la liste</string>
     <string name="widget_config_no_contacts">Ajoute d’abord un contact dans l’application</string>
     <string name="widget_config_confirm">Valider</string>
+    <string name="widget_name_hint">Nom du widget (optionnel)</string>
+    <string name="widget_config_contact_label">Contact</string>
+    <string name="widget_config_number_label">Numéro à appeler</string>
+    <string name="widget_config_theme_label">Thème du widget</string>
+    <string name="theme_border">Contour</string>
+    <string name="theme_shadow">Ombre</string>
+    <string name="theme_gradient">Dégradé</string>
     <string name="car_no_contacts">Ajoute des contacts favoris dans l’application téléphone.</string>
 </resources>
