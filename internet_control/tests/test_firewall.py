@@ -91,6 +91,18 @@ class FirewallTests(unittest.TestCase):
 
         self.assertEqual(len(applications), 1)
 
+    def test_list_applications_filters_enabled_rules_in_powershell(self):
+        with mock.patch.object(
+            firewall,
+            "_run_powershell",
+            return_value="",
+        ) as run:
+            firewall.list_blocked_applications()
+
+        script = run.call_args.args[0]
+        self.assertNotIn("-Enabled True", script)
+        self.assertIn("$_.Enabled -eq $true", script)
+
     def test_list_applications_handles_empty_output(self):
         with mock.patch.object(firewall, "_run_powershell", return_value=""):
             self.assertEqual(firewall.list_blocked_applications(), [])

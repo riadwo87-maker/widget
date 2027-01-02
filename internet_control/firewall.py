@@ -99,8 +99,8 @@ def list_blocked_applications() -> list[BlockedApplication]:
     display_name_pattern = _ps_quote(f"{RULE_PREFIX} - *")
     script = f"""$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-Get-NetFirewallRule -DisplayName {display_name_pattern} -Enabled True |
-    Where-Object {{ $_.Direction -eq 'Outbound' -and $_.Action -eq 'Block' }} |
+Get-NetFirewallRule -DisplayName {display_name_pattern} |
+    Where-Object {{ $_.Enabled -eq $true -and $_.Direction -eq 'Outbound' -and $_.Action -eq 'Block' }} |
     ForEach-Object {{
         $rule = $_
         $filter = Get-NetFirewallApplicationFilter -AssociatedRule $rule.Name
